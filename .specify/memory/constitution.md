@@ -1,50 +1,120 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+  Sync Impact Report
+  ==================
+  Version change: N/A → 1.0.0 (initial ratification)
+  Modified principles: N/A (initial)
+  Added sections:
+    - Core Principles (5 principles)
+    - Technology Constraints
+    - Development Workflow
+    - Governance
+  Removed sections: N/A
+  Templates requiring updates:
+    - .specify/templates/plan-template.md ✅ no changes needed (generic)
+    - .specify/templates/spec-template.md ✅ no changes needed (generic)
+    - .specify/templates/tasks-template.md ✅ no changes needed (generic)
+  Follow-up TODOs: None
+-->
+
+# Browser Profile Launcher Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Raycast API Compliance
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All commands, views, and preferences MUST conform to the
+Raycast Extensions API. The extension MUST pass `ray lint` and
+`ray build` without errors before any merge. Extension manifest
+(`package.json`) MUST declare all commands, preferences, and
+required permissions accurately. No undocumented or private
+Raycast APIs.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. User Experience First
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Profile switching MUST feel instant — command-to-browser-open
+in under 500ms on a modern Mac. The extension MUST surface
+browser profiles in a searchable list with clear labels and
+icons. Keyboard shortcut assignment MUST be intuitive: users
+MUST be able to assign, reassign, and clear hotkeys without
+leaving Raycast. Empty states and error messages MUST guide
+the user toward resolution (e.g., "No profiles detected —
+is Chrome installed?").
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Cross-Browser Extensibility
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+The architecture MUST support multiple Chromium-based browsers
+(Chrome, Edge, Brave, Arc, Vivaldi) and SHOULD be designed so
+adding a new browser requires only a new profile-detection
+adapter — no changes to core shortcut or UI logic. Browser
+detection and profile parsing MUST be isolated behind a
+provider interface so each browser's filesystem quirks stay
+contained.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Type Safety and Correctness
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The project MUST use TypeScript in strict mode
+(`"strict": true`). All Raycast API interactions MUST be
+fully typed — no `any` casts unless justified with a comment.
+Prefer the Raycast API's built-in hooks and utilities over
+custom implementations. Data read from the filesystem (browser
+profile directories, preference files) MUST be validated at
+the boundary before use.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Simplicity and Minimal Footprint
+
+Avoid abstractions until they are needed in at least two
+places. The extension MUST have zero runtime dependencies
+beyond the Raycast API — no `node_modules` bloat. Prefer
+Raycast's built-in storage (`LocalStorage`) over custom
+persistence. Configuration surface MUST stay small: browser
+selection and shortcut bindings, nothing more unless a clear
+user need is demonstrated.
+
+## Technology Constraints
+
+- **Language**: TypeScript (strict mode)
+- **Framework**: Raycast Extensions API (`@raycast/api`)
+- **Platform**: macOS only (Raycast requirement)
+- **Storage**: Raycast `LocalStorage` for shortcut bindings
+  and user preferences
+- **Build**: Raycast CLI (`ray develop`, `ray build`,
+  `ray lint`)
+- **Testing**: Compile-time type checking as primary gate;
+  unit tests for profile-detection adapters where filesystem
+  parsing is non-trivial
+- **No** server-side components, no network calls beyond
+  what the Raycast API itself provides
+
+## Development Workflow
+
+1. **Branch per feature** — one branch per spec, named
+   `###-feature-name`.
+2. **Spec before code** — every non-trivial change MUST have
+   a spec (`/speckit.specify`) and plan (`/speckit.plan`)
+   before implementation begins.
+3. **Build gate** — `ray build` and `ray lint` MUST pass
+   before a PR is opened. Broken builds block all other work.
+4. **Small PRs** — each PR SHOULD address a single user story
+   or a tightly scoped set of changes. Cross-cutting refactors
+   get their own PR.
+5. **Commit discipline** — commits MUST be atomic and
+   descriptive. Squash-merge to main.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution is the authoritative source of project
+principles. All design decisions, code reviews, and plan
+validations MUST reference these principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- **Amendments** require updating this file, incrementing the
+  version, and noting the change in the Sync Impact Report
+  comment block above.
+- **Versioning** follows semantic versioning: MAJOR for
+  principle removals or incompatible redefinitions, MINOR for
+  new principles or material expansions, PATCH for
+  clarifications and wording fixes.
+- **Compliance** is checked at two points: before Phase 0
+  research (plan template Constitution Check) and during
+  code review.
+
+**Version**: 1.0.0 | **Ratified**: 2026-03-12 | **Last Amended**: 2026-03-12
