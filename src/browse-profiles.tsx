@@ -18,7 +18,15 @@ import { getCachedProfiles, setCachedProfiles, getFavorites, setFavorites } from
 import { Browser, Profile } from "./types";
 import { BrowserWindow, getOpenWindows, probeWindowProfiles, focusWindowByTitle } from "./window-manager";
 
-const PREF_KEY_MAP: Record<string, keyof Preferences.BrowseProfiles> = {
+interface ExtPreferences {
+  enableChrome: boolean;
+  enableEdge: boolean;
+  enableBrave: boolean;
+  enableArc: boolean;
+  enableVivaldi: boolean;
+}
+
+const PREF_KEY_MAP: Record<string, keyof ExtPreferences> = {
   chrome: "enableChrome",
   edge: "enableEdge",
   brave: "enableBrave",
@@ -27,7 +35,7 @@ const PREF_KEY_MAP: Record<string, keyof Preferences.BrowseProfiles> = {
 };
 
 function getEnabledBrowsers() {
-  const prefs = getPreferenceValues<Preferences.BrowseProfiles>();
+  const prefs = getPreferenceValues<ExtPreferences>();
   return BROWSERS.filter((b) => {
     const key = PREF_KEY_MAP[b.id];
     return key ? prefs[key] : true;
@@ -73,7 +81,7 @@ export default function BrowseProfiles() {
     for (const browser of enabledBrowsers) {
       let windows = await getOpenWindows(browser.name);
       if (windows.length > 0) {
-        windows = await probeWindowProfiles(browser.name, windows);
+        windows = await probeWindowProfiles(browser.name, windows, browser.profileRootPath);
       }
       for (const w of windows) {
         // Find the profile display name for this window
@@ -233,8 +241,8 @@ export default function BrowseProfiles() {
               {openWindows.map((item) => (
                 <List.Item
                   key={`window-${item.window.windowId}`}
-                  title={item.window.firstTabTitle}
-                  subtitle={item.window.firstTabUrl}
+                  title={item.window.title}
+                  subtitle={`${item.window.tabUrls.length} tabs`}
                   icon={Icon.Window}
                   accessories={[...(item.profileName ? [{ tag: item.profileName }] : []), { text: item.browser.name }]}
                   actions={
